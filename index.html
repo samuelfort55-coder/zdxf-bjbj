@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Essence & Glow — Alta Perfumaria & Cosméticos</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --obsidian: #0F172A;
+      --emerald: #022C22;
+      --gold: #B89352;
+      --gold-light: #D4B47A;
+      --bg-cream: #FAFAFA;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--obsidian);
+    }
+    .font-serif-display {
+      font-family: 'Cormorant Garamond', serif;
+    }
+    .btn-gold {
+      background-color: var(--gold);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .btn-gold:hover {
+      background-color: #9e7c40;
+    }
+    .btn-obsidian {
+      background-color: var(--obsidian);
+      color: #ffffff;
+      transition: all 0.2s ease;
+    }
+    .btn-obsidian:hover {
+      background-color: var(--emerald);
+    }
+    /* Notinha Térmica para Impressão */
+    @media print {
+      body * {
+        visibility: hidden !important;
+      }
+      #receipt-printable, #receipt-printable * {
+        visibility: visible !important;
+      }
+      #receipt-printable {
+        position: fixed !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 80mm !important;
+        max-width: 100% !important;
+        padding: 12px !important;
+        margin: 0 !important;
+        background: #ffffff !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border: none !important;
+        font-family: 'Courier New', Courier, monospace !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Barra Superior -->
+  <div class="bg-[#022C22] text-[#D4B47A] text-xs py-2 px-4 text-center tracking-wider uppercase font-medium no-print">
+    Pronta Entrega &amp; Sob Encomenda • Eudora • O Boticário • Mary Kay • Avon
+  </div>
+
+  <!-- Cabeçalho Principal -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <button onclick="switchView('store')" class="flex items-center gap-2 text-left">
+        <span class="w-8 h-8 rounded-full bg-[#0F172A] text-[#B89352] flex items-center justify-center font-serif-display font-bold text-lg">E</span>
+        <div>
+          <span class="font-serif-display text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A] leading-none block">Essence &amp; Glow</span>
+          <span class="text-[10px] uppercase tracking-[0.2em] text-[#B89352] font-semibold block">Perfumaria Boutique</span>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button onclick="switchView('admin')" id="nav-admin-btn" class="px-3 py-2 rounded-lg border border-slate-300 text-xs sm:text-sm font-semibold text-[#0F172A] hover:border-[#B89352] hover:text-[#B89352] transition flex items-center gap-1.5">
+          <span>Painel Admin</span>
+          <span id="admin-order-badge" class="hidden px-1.5 py-0.5 text-[10px] rounded-full bg-[#B89352] text-white">0</span>
+        </button>
+        <button onclick="openCart()" class="px-3.5 py-2 rounded-lg btn-obsidian text-xs sm:text-sm font-semibold flex items-center gap-2">
+          <span>Sacola</span>
+          <span id="cart-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-[#B89352] text-white font-bold">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Abas das Marcas -->
+    <div id="brand-tabs-bar" class="bg-white border-t border-slate-100 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center gap-2 py-2.5 min-w-max">
+        <button onclick="selectBrand('Todas')" data-brand="Todas" class="brand-tab px-4 py-1.5 rounded-full text-xs font-semibold transition bg-[#0F172A] text-white">Todas as Marcas</button>
+        <button onclick="selectBrand('Eudora')" data-brand="Eudora" class="brand-tab px-4 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200">Eudora</button>
+        <button onclick="selectBrand('O Boticário')" data-brand="O Boticário" class="brand-tab px-4 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200">O Boticário</button>
+        <button onclick="selectBrand('Mary Kay')" data-brand="Mary Kay" class="brand-tab px-4 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200">Mary Kay</button>
+        <button onclick="selectBrand('Avon')" data-brand="Avon" class="brand-tab px-4 py-1.5 rounded-full text-xs font-semibold transition bg-slate-100 text-slate-700 hover:bg-slate-200">Avon</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- VISÃO DA LOJA -->
+  <main id="store-view" class="flex-1 no-print">
+    <!-- Hero -->
+    <section class="bg-[#0F172A] text-white py-12 sm:py-16 px-4">
+      <div class="max-w-7xl mx-auto grid md:grid-cols-2 gap-8 items-center">
+        <div>
+          <p class="text-[#D4B47A] text-xs uppercase tracking-[0.25em] font-semibold mb-3">Curadoria Exclusiva</p>
+          <h1 class="font-serif-display text-4xl sm:text-5xl font-bold leading-tight mb-4">
+            Fragrâncias marcantes para cada momento do seu dia.
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base mb-6 max-w-lg">
+            Trabalhamos com produtos 100% originais da Eudora, O Boticário, Mary Kay e Avon. Faça seu pedido online com retirada ou entrega no endereço.
+          </p>
+          <div class="relative max-w-md">
+            <input id="search-input" oninput="renderProducts()" type="text" placeholder="Buscar perfume, marca ou linha..." class="w-full px-4 py-3 rounded-xl bg-white text-[#0F172A] text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#B89352]" />
+          </div>
+        </div>
+        <div class="hidden md:flex justify-end">
+          <div class="bg-[#022C22] border border-[#B89352]/40 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
+            <p class="text-[#D4B47A] text-xs uppercase tracking-widest mb-2">Atendimento Direto</p>
+            <h3 class="font-serif-display text-2xl font-bold mb-3">Pedido Rápido + Notinha</h3>
+            <ul class="space-y-2.5 text-sm text-slate-200">
+              <li class="flex items-center gap-2"><span class="text-[#B89352]">✓</span> Escolha seus produtos favoritos</li>
+              <li class="flex items-center gap-2"><span class="text-[#B89352]">✓</span> Informe nome, WhatsApp e endereço</li>
+              <li class="flex items-center gap-2"><span class="text-[#B89352]">✓</span> Pagamento via Pix, Cartão ou Dinheiro</li>
+              <li class="flex items-center gap-2"><span class="text-[#B89352]">✓</span> Notinha gerada na hora para impressão</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sub-linhas Dinâmicas -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+      <div id="subline-filters" class="flex flex-wrap gap-2 items-center"></div>
+    </section>
+
+    <!-- Grade de Produtos -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex items-center justify-between mb-6">
+        <h2 id="catalog-title" class="font-serif-display text-2xl sm:text-3xl font-bold text-[#0F172A]">Todos os Produtos</h2>
+        <span id="catalog-count" class="text-xs font-medium text-slate-500">0 itens</span>
+      </div>
+      <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+  </main>
+
+  <!-- VISÃO DO PAINEL ADMIN -->
+  <main id="admin-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 no-print">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+      <div>
+        <h1 class="font-serif-display text-3xl font-bold text-[#0F172A]">Painel do Administrador</h1>
+        <p class="text-sm text-slate-500">Gerencie pedidos reais, endereços de entrega, notinhas e estoque.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="switchView('store')" class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-semibold hover:bg-slate-100">← Voltar à Loja</button>
+        <button onclick="openProductFormModal()" class="px-4 py-2 rounded-lg btn-gold text-sm font-semibold">+ Novo Produto</button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Faturamento Total</p>
+        <p id="kpi-revenue" class="text-2xl font-bold text-[#022C22] mt-1">R$ 0,00</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Pedidos Recebidos</p>
+        <p id="kpi-orders" class="text-2xl font-bold text-[#0F172A] mt-1">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Produtos Ativos</p>
+        <p id="kpi-products" class="text-2xl font-bold text-[#0F172A] mt-1">0</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-xl p-5">
+        <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold">Unidades em Estoque</p>
+        <p id="kpi-stock" class="text-2xl font-bold text-[#B89352] mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- Abas do Admin -->
+    <div class="flex gap-2 border-b border-slate-200 mb-6">
+      <button onclick="switchAdminTab('orders')" id="tab-admin-orders" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-[#0F172A] text-[#0F172A]">Pedidos Recebidos</button>
+      <button onclick="switchAdminTab('inventory')" id="tab-admin-inventory" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-[#0F172A]">Catálogo &amp; Estoque</button>
+    </div>
+
+    <!-- Lista de Pedidos -->
+    <div id="admin-orders-section" class="space-y-4"></div>
+
+    <!-- Lista de Estoque -->
+    <div id="admin-inventory-section" class="hidden bg-white border border-slate-200 rounded-xl overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+          <tr>
+            <th class="py-3 px-4">Produto</th>
+            <th class="py-3 px-4">Marca</th>
+            <th class="py-3 px-4">Preço</th>
+            <th class="py-3 px-4">Estoque</th>
+            <th class="py-3 px-4 text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody id="admin-inventory-table" class="divide-y divide-slate-100"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="bg-[#0F172A] text-slate-400 text-xs py-8 px-4 mt-12 no-print">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
+      <p class="font-serif-display text-lg text-white">Essence &amp; Glow</p>
+      <p>© 2026 Essence &amp; Glow — Perfumaria &amp; Cosméticos Originais.</p>
+    </div>
+  </footer>
+
+  <!-- MODAL DE DETALHES DO PRODUTO -->
+  <div id="product-detail-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl">
+      <div class="grid sm:grid-cols-2">
+        <div class="bg-slate-100 h-64 sm:h-full">
+          <img id="detail-img" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+        <div class="p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex justify-between items-start gap-2 mb-2">
+              <span id="detail-brand" class="text-[11px] uppercase tracking-widest font-bold text-[#B89352]"></span>
+              <button onclick="closeProductDetail()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+            </div>
+            <h3 id="detail-name" class="font-serif-display text-2xl font-bold text-[#0F172A] mb-1"></h3>
+            <p id="detail-line" class="text-xs text-slate-500 mb-3"></p>
+            <p id="detail-desc" class="text-sm text-slate-600 mb-4"></p>
+            <p id="detail-notes" class="text-xs bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-slate-600 mb-4"></p>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span id="detail-price" class="text-2xl font-bold text-[#022C22]"></span>
+              <span id="detail-stock" class="text-xs font-semibold px-2 py-1 rounded-full"></span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center border border-slate-300 rounded-lg">
+                <button onclick="changeDetailQty(-1)" class="px-3 py-2 text-sm font-bold">-</button>
+                <span id="detail-qty" class="px-3 py-2 text-sm font-semibold">1</span>
+                <button onclick="changeDetailQty(1)" class="px-3 py-2 text-sm font-bold">+</button>
+              </div>
+              <button id="detail-add-btn" onclick="addFromDetail()" class="flex-1 py-2.5 rounded-lg btn-gold text-sm font-bold">Adicionar à Sacola</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SACOLA LATERAL / CHECKOUT -->
+  <div id="cart-drawer" class="hidden fixed inset-0 z-50 bg-black/50 flex justify-end no-print">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+        <h2 class="font-serif-display text-2xl font-bold text-[#0F172A]">Sua Sacola</h2>
+        <button onclick="closeCart()" class="text-slate-400 hover:text-slate-800 text-2xl leading-none">&times;</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <div id="cart-items-list" class="space-y-3"></div>
+
+        <!-- Formulário de Checkout -->
+        <form id="checkout-form" onsubmit="submitOrder(event)" class="hidden border-t border-slate-200 pt-5 space-y-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-[#0F172A]">Dados para Entrega / Notinha</h3>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Nome Completo *</label>
+            <input id="cust-name" required type="text" placeholder="Ex: Ana Paula Silva" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-[#B89352]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">WhatsApp / Telefone *</label>
+            <input id="cust-phone" required type="text" placeholder="(85) 99999-9999" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-[#B89352]" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Tipo de Recebimento</label>
+            <select id="cust-delivery" onchange="toggleAddressField()" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-[#B89352]">
+              <option value="Entrega">Entrega no meu endereço</option>
+              <option value="Retirada">Retirar no local</option>
+            </select>
+          </div>
+          <div id="address-field-wrap">
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Endereço Completo (Rua, Nº, Bairro, Ref.) *</label>
+            <textarea id="cust-address" rows="2" placeholder="Rua das Flores, 120 - Bairro..." class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-[#B89352]"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Forma de Pagamento</label>
+            <select id="cust-payment" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:border-[#B89352]">
+              <option value="Pix">Pix</option>
+              <option value="Cartão de Crédito">Cartão de Crédito</option>
+              <option value="Cartão de Débito">Cartão de Débito</option>
+              <option value="Dinheiro">Dinheiro</option>
+            </select>
+          </div>
+          <div class="pt-2 border-t border-slate-200 flex items-center justify-between text-base font-bold">
+            <span>Total do Pedido:</span>
+            <span id="cart-total" class="text-[#022C22]">R$ 0,00</span>
+          </div>
+          <button type="submit" class="w-full py-3 rounded-xl btn-gold text-sm font-bold shadow-md">Finalizar Pedido &amp; Gerar Notinha</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DA NOTINHA IMPRIMÍVEL -->
+  <div id="receipt-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl">
+      <div id="receipt-printable" class="font-mono text-xs text-slate-900 space-y-2 border border-dashed border-slate-400 p-4 rounded-lg bg-white">
+        <div class="text-center border-b border-dashed border-slate-400 pb-2">
+          <p class="font-bold text-sm tracking-wide">ESSENCE &amp; GLOW</p>
+          <p>Alta Perfumaria &amp; Cosméticos</p>
+          <p id="rec-id" class="font-bold mt-1"></p>
+          <p id="rec-date" class="text-[11px]"></p>
+        </div>
+        <div class="border-b border-dashed border-slate-400 pb-2 space-y-0.5">
+          <p><strong>Cliente:</strong> <span id="rec-name"></span></p>
+          <p><strong>WhatsApp:</strong> <span id="rec-phone"></span></p>
+          <p><strong>Entrega:</strong> <span id="rec-delivery"></span></p>
+          <p id="rec-address-row"><strong>Endereço:</strong> <span id="rec-address"></span></p>
+          <p><strong>Pagamento:</strong> <span id="rec-payment"></span></p>
+        </div>
+        <div class="border-b border-dashed border-slate-400 pb-2">
+          <p class="font-bold mb-1">ITENS DO PEDIDO:</p>
+          <div id="rec-items" class="space-y-1"></div>
+        </div>
+        <div class="flex justify-between font-bold text-sm pt-1">
+          <span>TOTAL:</span>
+          <span id="rec-total"></span>
+        </div>
+        <p class="text-center text-[10px] pt-2">Obrigada pela preferência! ✨</p>
+      </div>
+      <div class="flex flex-col gap-2 mt-4 no-print">
+        <button onclick="window.print()" class="w-full py-2.5 rounded-lg btn-obsidian text-xs font-bold">🖨️ Imprimir Notinha</button>
+        <a id="rec-whatsapp-link" href="#" target="_blank" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-center text-xs font-bold">Enviar no WhatsApp</a>
+        <button onclick="closeReceiptModal()" class="w-full py-2 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-50">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CADASTRO DE PRODUTO (ADMIN) -->
+  <div id="product-form-modal" class="hidden fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-serif-display text-2xl font-bold">Cadastrar Produto</h3>
+        <button onclick="closeProductFormModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+      <form onsubmit="saveNewProduct(event)" class="space-y-3 text-sm">
+        <input id="new-name" required placeholder="Nome do produto" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="new-brand" class="px-3 py-2 border border-slate-300 rounded-lg">
+            <option>Eudora</option>
+            <option>O Boticário</option>
+            <option>Mary Kay</option>
+            <option>Avon</option>
+          </select>
+          <input id="new-line" required placeholder="Linha (ex: Rouge)" class="px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="new-price" required type="number" step="0.01" placeholder="Preço (ex: 149.90)" class="px-3 py-2 border border-slate-300 rounded-lg" />
+          <input id="new-stock" required type="number" placeholder="Estoque" class="px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <input id="new-notes" placeholder="Notas olfativas / Descrição curta" class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        <button type="submit" class="w-full py-2.5 rounded-lg btn-gold font-bold">Salvar no Catálogo</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_PRODUCTS = [
+      { id: 'e1', brand: 'Eudora', line: 'Rouge', name: 'Eudora Rouge Eau de Parfum 75ml', price: 219.90, stock: 8, notes: 'Maçã Vermelha, Ameixa, Patchouli e Jasmim', desc: 'Fragrância intensa e sofisticada com alta fixação para ocasiões marcantes.', img: 'https://images.pexels.com/photos/12749353/pexels-photo-12749353.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'e2', brand: 'Eudora', line: 'La Victorie', name: 'La Victorie Eau de Parfum 75ml', price: 229.90, stock: 5, notes: 'Bergamota, Íris Branca e Baunilha', desc: 'Floral oriental envolvente que traduz força e feminilidade.', img: 'https://images.pexels.com/photos/965989/pexels-photo-965989.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'e3', brand: 'Eudora', line: 'Club 6', name: 'Club 6 Exclusive Desodorante Colônia 95ml', price: 154.90, stock: 6, notes: 'Sálvia, Rum, Tabaco e Madeiras Nobres', desc: 'Perfume masculino marcante e elegante para noites especiais.', img: 'https://images.pexels.com/photos/1961795/pexels-photo-1961795.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'e4', brand: 'Eudora', line: 'Instance', name: 'Hidratante Corporal Instance Baunilha 400ml', price: 54.90, stock: 12, notes: 'Extrato Natural de Baunilha e Manteiga de Karité', desc: 'Hidratação profunda com toque seco e perfumação prolongada.', img: 'https://images.pexels.com/photos/3685530/pexels-photo-3685530.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'e5', brand: 'Eudora', line: 'Siàge', name: 'Combo Siàge Nutri Rosé (Shampoo + Cond.)', price: 98.90, stock: 7, notes: 'Elixir de Rosas e Argila Vermelha', desc: 'Nutrição profunda e efeito anti-tesoura para fios mais saudáveis.', img: 'https://images.pexels.com/photos/3735149/pexels-photo-3735149.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'b1', brand: 'O Boticário', line: 'Lily', name: 'Lily Eau de Parfum 75ml', price: 299.90, stock: 4, notes: 'Lírio, Jasmim, Baunilha e Sândalo', desc: 'Clássico da perfumaria feminina com óleo essencial obtido por enfleurage.', img: 'https://images.pexels.com/photos/755992/pexels-photo-755992.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'b2', brand: 'O Boticário', line: 'Malbec', name: 'Malbec Tradicional Colônia 100ml', price: 214.90, stock: 9, notes: 'Ameixa, Carvalho e Especiarias', desc: 'O ícone amadeirado masculino feito com álcool vínico.', img: 'https://images.pexels.com/photos/1961791/pexels-photo-1961791.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'b3', brand: 'O Boticário', line: 'Floratta', name: 'Floratta Red Desodorante Colônia 75ml', price: 158.90, stock: 6, notes: 'Maçã de Vermont, Flor de Laranjeira e Âmbar', desc: 'Floral frutal vibrante e romântico para o dia a dia.', img: 'https://images.pexels.com/photos/3059609/pexels-photo-3059609.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'b4', brand: 'O Boticário', line: 'The Blend', name: 'The Blend Cardamom Eau de Parfum 100ml', price: 329.90, stock: 3, notes: 'Cardamomo, Pimenta Preta e Noz-Moscada', desc: 'Alta perfumaria masculina com contraste de calor e frescor.', img: 'https://images.pexels.com/photos/1666405/pexels-photo-1666405.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'm1', brand: 'Mary Kay', line: 'TimeWise', name: 'Base Líquida TimeWise 3D Matte 30ml', price: 74.90, stock: 10, notes: 'Tecnologia IntelliMatch • Acabamento Matte', desc: 'Cobertura construível com controle de oleosidade por até 12 horas.', img: 'https://images.pexels.com/photos/2533266/pexels-photo-2533266.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'm2', brand: 'Mary Kay', line: 'Illuminea', name: 'Illuminea Extrait de Parfum 50ml', price: 249.90, stock: 4, notes: 'Mandarina, Peônia Vermelha e Madeira de Cashmere', desc: 'Fragrância floral amadeirada de luxo e longa duração.', img: 'https://images.pexels.com/photos/965990/pexels-photo-965990.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'm3', brand: 'Mary Kay', line: 'At Play', name: 'Batom Líquido Matte At Play', price: 42.90, stock: 15, notes: 'Alta pigmentação e textura confortável', desc: 'Acabamento matte aveludado que não resseca os lábios.', img: 'https://images.pexels.com/photos/2533269/pexels-photo-2533269.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'm4', brand: 'Mary Kay', line: 'Satin Hands', name: 'Kit Mãos de Seda Satin Hands', price: 149.90, stock: 5, notes: 'Manteiga de Karité e Chá Branco', desc: 'Esfoliação e hidratação intensa para mãos macias e renovadas.', img: 'https://images.pexels.com/photos/3685523/pexels-photo-3685523.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'a1', brand: 'Avon', line: 'Far Away', name: 'Far Away Glamour Deo Parfum 50ml', price: 119.90, stock: 8, notes: 'Groselha Negra, Baunilha de Madagascar e Almíscar', desc: 'Fragrância floral oriental sofisticada e envolvente.', img: 'https://images.pexels.com/photos/1190829/pexels-photo-1190829.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'a2', brand: 'Avon', line: 'Attraction', name: 'Attraction For Him Desodorante Colônia 75ml', price: 134.90, stock: 6, notes: 'Gengibre, Almíscar Magnético e Madeiras', desc: 'Amadeirado especiado feito para atrair olhares.', img: 'https://images.pexels.com/photos/1961784/pexels-photo-1961784.jpeg?auto=compress&cs=tinysrgb&w=600' },
+      { id: 'a3', brand: 'Avon', line: 'Renew', name: 'Renew Vitamina C Sérum Antioxidante 30ml', price: 89.90, stock: 9, notes: 'Vitamina C Pura Estabilizada', desc: 'Ilumina a pele e ajuda a uniformizar o tom facial.', img: 'https://images.pexels.com/photos/3685538/pexels-photo-3685538.jpeg?auto=compress&cs=tinysrgb&w=600' }
+    ];
+
+    let products = JSON.parse(localStorage.getItem('eg_products')) || DEFAULT_PRODUCTS;
+    let orders = JSON.parse(localStorage.getItem('eg_orders')) || [];
+    let cart = [];
+    let currentBrand = 'Todas';
+    let currentLine = 'Todas';
+    let detailProductId = null;
+    let detailQty = 1;
+
+    function saveData() {
+      localStorage.setItem('eg_products', JSON.stringify(products));
+      localStorage.setItem('eg_orders', JSON.stringify(orders));
+    }
+
+    function formatBRL(v) {
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function switchView(view) {
+      document.getElementById('store-view').classList.toggle('hidden', view !== 'store');
+      document.getElementById('brand-tabs-bar').classList.toggle('hidden', view !== 'store');
+      document.getElementById('admin-view').classList.toggle('hidden', view !== 'admin');
+      if (view === 'admin') renderAdmin();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function selectBrand(brand) {
+      currentBrand = brand;
+      currentLine = 'Todas';
+      document.querySelectorAll('.brand-tab').forEach(btn => {
+        const active = btn.dataset.brand === brand;
+        btn.className = `brand-tab px-4 py-1.5 rounded-full text-xs font-semibold transition ${active ? 'bg-[#0F172A] text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'}`;
+      });
+      renderSublines();
+      renderProducts();
+    }
+
+    function selectLine(line) {
+      currentLine = line;
+      renderSublines();
+      renderProducts();
+    }
+
+    function renderSublines() {
+      const container = document.getElementById('subline-filters');
+      if (currentBrand === 'Todas') {
+        container.innerHTML = '';
+        return;
+      }
+      const lines = ['Todas', ...new Set(products.filter(p => p.brand === currentBrand).map(p => p.line))];
+      container.innerHTML = `<span class="text-xs text-slate-500 font-semibold mr-1">Linhas ${currentBrand}:</span>` + lines.map(line =>
+        `<button onclick="selectLine('${line}')" class="px-3 py-1 rounded-full text-xs font-semibold border transition ${currentLine === line ? 'border-[#B89352] bg-[#B89352] text-white' : 'border-slate-300 text-slate-600 hover:border-[#B89352]'}">${line}</button>`
+      ).join('');
+    }
+
+    function renderProducts() {
+      const q = document.getElementById('search-input').value.toLowerCase();
+      const filtered = products.filter(p => {
+        const matchBrand = currentBrand === 'Todas' || p.brand === currentBrand;
+        const matchLine = currentLine === 'Todas' || p.line === currentLine;
+        const matchQ = !q || p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.line.toLowerCase().includes(q) || (p.notes || '').toLowerCase().includes(q);
+        return matchBrand && matchLine && matchQ;
+      });
+
+      document.getElementById('catalog-title').textContent = currentBrand === 'Todas' ? 'Todos os Produtos' : `${currentBrand}${currentLine !== 'Todas' ? ' — ' + currentLine : ''}`;
+      document.getElementById('catalog-count').textContent = `${filtered.length} itens`;
+
+      const grid = document.getElementById('products-grid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500">Nenhum produto encontrado para essa busca.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => `
+        <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition flex flex-col">
+          <button onclick="openProductDetail('${p.id}')" class="h-48 bg-slate-100 overflow-hidden relative block w-full text-left">
+            <img src="${p.img}" alt="${p.name}" class="w-full h-full object-cover hover:scale-105 transition duration-300" />
+            <span class="absolute top-2 left-2 bg-[#0F172A]/85 text-[#D4B47A] text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full">${p.brand}</span>
+          </button>
+          <div class="p-4 flex-1 flex flex-col justify-between">
+            <div>
+              <p class="text-[11px] font-semibold text-[#B89352] uppercase">${p.line}</p>
+              <button onclick="openProductDetail('${p.id}')" class="text-left font-serif-display text-lg font-bold text-[#0F172A] hover:text-[#B89352] leading-snug mt-0.5">${p.name}</button>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2">${p.notes}</p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <p class="text-lg font-bold text-[#022C22]">${formatBRL(p.price)}</p>
+                <p class="text-[10px] ${p.stock > 0 ? 'text-emerald-600' : 'text-rose-600'} font-semibold">${p.stock > 0 ? `${p.stock} em estoque` : 'Sob encomenda'}</p>
+              </div>
+              <button onclick="addToCart('${p.id}', 1)" class="px-3 py-2 rounded-lg btn-gold text-xs font-bold">+ Sacola</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openProductDetail(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      detailProductId = id;
+      detailQty = 1;
+      document.getElementById('detail-img').src = p.img;
+      document.getElementById('detail-brand').textContent = p.brand;
+      document.getElementById('detail-name').textContent = p.name;
+      document.getElementById('detail-line').textContent = `Linha: ${p.line}`;
+      document.getElementById('detail-desc').textContent = p.desc || '';
+      document.getElementById('detail-notes').textContent = `Notas / Detalhes: ${p.notes}`;
+      document.getElementById('detail-price').textContent = formatBRL(p.price);
+      document.getElementById('detail-qty').textContent = detailQty;
+      const st = document.getElementById('detail-stock');
+      st.textContent = p.stock > 0 ? `${p.stock} disponíveis` : 'Sob encomenda';
+      st.className = `text-xs font-semibold px-2.5 py-1 rounded-full ${p.stock > 0 ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}`;
+      document.getElementById('product-detail-modal').classList.remove('hidden');
+    }
+
+    function closeProductDetail() { document.getElementById('product-detail-modal').classList.add('hidden'); }
+    function changeDetailQty(delta) { detailQty = Math.max(1, detailQty + delta); document.getElementById('detail-qty').textContent = detailQty; }
+    function addFromDetail() { addToCart(detailProductId, detailQty); closeProductDetail(); openCart(); }
+
+    function addToCart(id, qty) {
+      const existing = cart.find(i => i.id === id);
+      if (existing) existing.qty += qty;
+      else cart.push({ id, qty });
+      updateCartUI();
+    }
+
+    function updateCartQty(id, delta) {
+      const item = cart.find(i => i.id === id);
+      if (!item) return;
+      item.qty += delta;
+      if (item.qty <= 0) cart = cart.filter(i => i.id !== id);
+      updateCartUI();
+    }
+
+    function updateCartUI() {
+      const totalItems = cart.reduce((s, i) => s + i.qty, 0);
+      document.getElementById('cart-count').textContent = totalItems;
+      const list = document.getElementById('cart-items-list');
+      const form = document.getElementById('checkout-form');
+
+      if (!cart.length) {
+        list.innerHTML = `<p class="text-center text-sm text-slate-400 py-8">Sua sacola está vazia.</p>`;
+        form.classList.add('hidden');
+        return;
+      }
+
+      form.classList.remove('hidden');
+      let total = 0;
+      list.innerHTML = cart.map(item => {
+        const p = products.find(x => x.id === item.id);
+        if (!p) return '';
+        total += p.price * item.qty;
+        return `
+          <div class="flex items-center gap-3 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+            <img src="${p.img}" class="w-12 h-12 rounded-lg object-cover" />
+            <div class="flex-1 min-w-0">
+              <p class="text-xs font-bold text-[#0F172A] truncate">${p.name}</p>
+              <p class="text-xs text-[#B89352] font-semibold">${formatBRL(p.price)}</p>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="updateCartQty('${p.id}', -1)" class="w-6 h-6 rounded bg-slate-200 text-xs font-bold">-</button>
+              <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+              <button onclick="updateCartQty('${p.id}', 1)" class="w-6 h-6 rounded bg-slate-200 text-xs font-bold">+</button>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('cart-total').textContent = formatBRL(total);
+    }
+
+    function openCart() { document.getElementById('cart-drawer').classList.remove('hidden'); updateCartUI(); }
+    function closeCart() { document.getElementById('cart-drawer').classList.add('hidden'); }
+    function toggleAddressField() {
+      const isDelivery = document.getElementById('cust-delivery').value === 'Entrega';
+      document.getElementById('address-field-wrap').classList.toggle('hidden', !isDelivery);
+      document.getElementById('cust-address').required = isDelivery;
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (!cart.length) return;
+
+      const items = cart.map(ci => {
+        const p = products.find(x => x.id === ci.id);
+        if (p && p.stock >= ci.qty) p.stock -= ci.qty;
+        return { id: p.id, name: p.name, price: p.price, qty: ci.qty };
+      });
+      const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const order = {
+        id: 1001 + orders.length,
+        date: new Date().toLocaleString('pt-BR'),
+        customerName: document.getElementById('cust-name').value.trim(),
+        phone: document.getElementById('cust-phone').value.trim(),
+        deliveryType: document.getElementById('cust-delivery').value,
+        address: document.getElementById('cust-delivery').value === 'Entrega' ? document.getElementById('cust-address').value.trim() : 'Retirada no local',
+        payment: document.getElementById('cust-payment').value,
+        items,
+        total,
+        status: 'Pendente'
+      };
+
+      orders.unshift(order);
+      saveData();
+      cart = [];
+      updateCartUI();
+      closeCart();
+      renderProducts();
+      updateAdminBadge();
+      showReceipt(order);
+      e.target.reset();
+    }
+
+    function showReceipt(order) {
+      document.getElementById('rec-id').textContent = `PEDIDO #${order.id}`;
+      document.getElementById('rec-date').textContent = order.date;
+      document.getElementById('rec-name').textContent = order.customerName;
+      document.getElementById('rec-phone').textContent = order.phone;
+      document.getElementById('rec-delivery').textContent = order.deliveryType;
+      document.getElementById('rec-address').textContent = order.address;
+      document.getElementById('rec-payment').textContent = order.payment;
+      document.getElementById('rec-total').textContent = formatBRL(order.total);
+      document.getElementById('rec-items').innerHTML = order.items.map(i =>
+        `<div class="flex justify-between gap-2"><span>${i.qty}x ${i.name}</span><span>${formatBRL(i.price * i.qty)}</span></div>`
+      ).join('');
+
+      const msg = encodeURIComponent(`Olá! Fiz o pedido #${order.id} na Essence & Glow.\nCliente: ${order.customerName}\nTotal: ${formatBRL(order.total)}\nEntrega: ${order.address}\nPagamento: ${order.payment}`);
+      document.getElementById('rec-whatsapp-link').href = `https://wa.me/?text=${msg}`;
+      document.getElementById('receipt-modal').classList.remove('hidden');
+    }
+
+    function closeReceiptModal() { document.getElementById('receipt-modal').classList.add('hidden'); }
+
+    function updateAdminBadge() {
+      const pending = orders.filter(o => o.status === 'Pendente').length;
+      const badge = document.getElementById('admin-order-badge');
+      badge.textContent = pending;
+      badge.classList.toggle('hidden', pending === 0);
+    }
+
+    function switchAdminTab(tab) {
+      document.getElementById('admin-orders-section').classList.toggle('hidden', tab !== 'orders');
+      document.getElementById('admin-inventory-section').classList.toggle('hidden', tab !== 'inventory');
+      document.getElementById('tab-admin-orders').className = `px-4 py-2.5 text-sm font-semibold border-b-2 ${tab === 'orders' ? 'border-[#0F172A] text-[#0F172A]' : 'border-transparent text-slate-500'}`;
+      document.getElementById('tab-admin-inventory').className = `px-4 py-2.5 text-sm font-semibold border-b-2 ${tab === 'inventory' ? 'border-[#0F172A] text-[#0F172A]' : 'border-transparent text-slate-500'}`;
+    }
+
+    function updateOrderStatus(orderId, status) {
+      const o = orders.find(x => x.id === orderId);
+      if (o) o.status = status;
+      saveData();
+      updateAdminBadge();
+    }
+
+    function adjustStock(id, delta) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      p.stock = Math.max(0, p.stock + delta);
+      saveData();
+      renderAdmin();
+      renderProducts();
+    }
+
+    function deleteProduct(id) {
+      products = products.filter(x => x.id !== id);
+      saveData();
+      renderAdmin();
+      renderProducts();
+    }
+
+    function renderAdmin() {
+      const rev = orders.reduce((s, o) => s + o.total, 0);
+      const totalStock = products.reduce((s, p) => s + p.stock, 0);
+      document.getElementById('kpi-revenue').textContent = formatBRL(rev);
+      document.getElementById('kpi-orders').textContent = orders.length;
+      document.getElementById('kpi-products').textContent = products.length;
+      document.getElementById('kpi-stock').textContent = totalStock;
+
+      const ordSec = document.getElementById('admin-orders-section');
+      if (!orders.length) {
+        ordSec.innerHTML = `<div class="bg-white border border-slate-200 rounded-xl p-10 text-center text-slate-500 text-sm">Nenhum pedido recebido ainda. Quando um cliente finalizar uma compra na loja, ele aparecerá aqui com endereço e notinha!</div>`;
+      } else {
+        ordSec.innerHTML = orders.map(o => `
+          <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
+            <div class="flex flex-wrap justify-between items-start gap-3 border-b border-slate-100 pb-3 mb-3">
+              <div>
+                <p class="font-bold text-[#0F172A]">Pedido #${o.id} • <span class="text-[#B89352]">${o.customerName}</span></p>
+                <p class="text-xs text-slate-500">${o.date} • WhatsApp: ${o.phone}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <select onchange="updateOrderStatus(${o.id}, this.value)" class="text-xs font-semibold border border-slate-300 rounded-lg px-2 py-1.5">
+                  <option ${o.status === 'Pendente' ? 'selected' : ''}>Pendente</option>
+                  <option ${o.status === 'Separado' ? 'selected' : ''}>Separado</option>
+                  <option ${o.status === 'Saiu para Entrega' ? 'selected' : ''}>Saiu para Entrega</option>
+                  <option ${o.status === 'Entregue' ? 'selected' : ''}>Entregue</option>
+                </select>
+                <button onclick='showReceipt(${JSON.stringify(o)})' class="px-3 py-1.5 rounded-lg btn-obsidian text-xs font-bold">🖨️ Notinha</button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-700 mb-2"><strong>Endereço / Entrega:</strong> ${o.address} (${o.deliveryType}) • <strong>Pagamento:</strong> ${o.payment}</p>
+            <div class="text-xs text-slate-600 space-y-0.5 mb-2">${o.items.map(i => `<div>${i.qty}x ${i.name} — ${formatBRL(i.price * i.qty)}</div>`).join('')}</div>
+            <p class="text-sm font-bold text-[#022C22]">Total: ${formatBRL(o.total)}</p>
+          </div>
+        `).join('');
+      }
+
+      document.getElementById('admin-inventory-table').innerHTML = products.map(p => `
+        <tr>
+          <td class="py-3 px-4 font-medium text-[#0F172A]">${p.name}</td>
+          <td class="py-3 px-4 text-slate-600">${p.brand}</td>
+          <td class="py-3 px-4 font-semibold">${formatBRL(p.price)}</td>
+          <td class="py-3 px-4">
+            <div class="flex items-center gap-2">
+              <button onclick="adjustStock('${p.id}', -1)" class="w-6 h-6 rounded bg-slate-200 font-bold">-</button>
+              <span class="font-bold w-6 text-center">${p.stock}</span>
+              <button onclick="adjustStock('${p.id}', 1)" class="w-6 h-6 rounded bg-slate-200 font-bold">+</button>
+            </div>
+          </td>
+          <td class="py-3 px-4 text-right">
+            <button onclick="deleteProduct('${p.id}')" class="text-xs text-rose-600 font-semibold hover:underline">Excluir</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function openProductFormModal() { document.getElementById('product-form-modal').classList.remove('hidden'); }
+    function closeProductFormModal() { document.getElementById('product-form-modal').classList.add('hidden'); }
+    function saveNewProduct(e) {
+      e.preventDefault();
+      products.unshift({
+        id: 'p' + Date.now(),
+        name: document.getElementById('new-name').value.trim(),
+        brand: document.getElementById('new-brand').value,
+        line: document.getElementById('new-line').value.trim(),
+        price: parseFloat(document.getElementById('new-price').value),
+        stock: parseInt(document.getElementById('new-stock').value, 10),
+        notes: document.getElementById('new-notes').value.trim() || 'Produto original sob consulta.',
+        desc: 'Item cadastrado diretamente pelo Painel do Administrador.',
+        img: 'https://images.pexels.com/photos/12749353/pexels-photo-12749353.jpeg?auto=compress&cs=tinysrgb&w=600'
+      });
+      saveData();
+      closeProductFormModal();
+      renderAdmin();
+      renderProducts();
+      e.target.reset();
+    }
+
+    // Inicialização
+    renderSublines();
+    renderProducts();
+    updateAdminBadge();
+  </script>
+</body>
+</html>
